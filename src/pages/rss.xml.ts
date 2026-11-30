@@ -4,11 +4,10 @@ import { getCollection } from 'astro:content';
 
 export async function GET(context: APIContext) {
 	const docs = await getCollection('docs');
-	// Filter blog, til, knowledge posts (exclude index.md files)
+	// Filter blog, knowledge posts (TIL은 2026-11 아카이브 처리되어 제외) (exclude index.md files)
 	const posts = docs.filter(
 		(doc) =>
 			(doc.id.startsWith('blog/') ||
-				doc.id.startsWith('til/') ||
 				doc.id.startsWith('knowledge/')) &&
 			!doc.id.endsWith('index.md')
 	);

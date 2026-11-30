@@ -3,11 +3,15 @@ title: TIL (Today I Learned)
 description: 일일 학습 로그 및 작업 기록
 tags: ["TIL"]
 created: 2026-01-24
-updated: 2026-01-24
+updated: 2026-11-30
 slug: til
 sidebar:
   order: 0
 ---
+
+:::note[아카이브]
+TIL은 2026년 2월 이후 더 이상 작성하지 않습니다. 새로운 학습 기록은 [Knowledge](/knowledge/)와 [Blog](/blog/)에서 이어집니다.
+:::
 
 ## 2026
 
