@@ -1,0 +1,25 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/Container.astro';
+import ArrowCard from '@components/ArrowCard.astro';
+import Link from '@components/Link.astro';
+import { TIL } from '@consts';
+import { getTilPosts } from '@lib/posts';
+
+// TIL은 2026-02 이후 작성하지 않는다. 기존 URL 유지를 위한 아카이브 (헤더·홈·RSS에는 노출하지 않음)
+const posts = await getTilPosts();
+---
+
+<Layout title={TIL.TITLE} description={TIL.DESCRIPTION}>
+	<Container>
+		<div class="space-y-10" data-pagefind-ignore>
+			<h1 class="animate font-semibold text-black dark:text-white">{TIL.TITLE}</h1>
+			<p class="animate rounded-sm border border-black/15 p-3 text-sm dark:border-white/20">
+				TIL은 2026년 2월 이후 더 이상 작성하지 않습니다. 새로운 기록은 <Link href="/blog/">Blog</Link>에서 이어집니다.
+			</p>
+			<ul class="animate not-prose flex flex-col gap-4">
+				{posts.map((post) => <li><ArrowCard entry={post} /></li>)}
+			</ul>
+		</div>
+	</Container>
+</Layout>

@@ -1,59 +1,102 @@
 ---
-// Starlight 기본 Footer(이전/다음·최종수정·편집링크)에
-// 글 페이지용 JSON-LD(Article/Breadcrumb)와 Giscus 댓글을 덧붙인다.
-// (블로그 본문 렌더는 starlight-blog가 MarkdownContent override로 직접 처리하므로
-//  여기서 본문을 감싸지 않는다 — starlight-blog의 MarkdownContent 경고 제거)
-import Default from '@astrojs/starlight/components/Footer.astro';
-import Giscus from './Giscus.astro';
-
-const path = Astro.url.pathname.replace(/\/$/, '');
-const segments = path.split('/').filter(Boolean);
-// index(MOC) 페이지 제외: /knowledge/, /knowledge/os/ 등
-// blog, til은 depth 2도 실제 글이므로 허용
-const slug = Astro.locals.starlightRoute?.entry?.slug ?? '';
-const is404 = slug === '404' || slug.endsWith('/404');
-const isKnowledge = segments[0] === 'knowledge';
-const isNavPage = segments.length <= 1 || (isKnowledge && segments.length <= 2);
-
-// JSON-LD Structured Data
-const entry = Astro.locals.starlightRoute?.entry;
-const siteUrl = 'https://ycra-dev.github.io';
-const pageUrl = `${siteUrl}${Astro.url.pathname}`;
-const title = entry?.data?.title ?? '';
-const description = entry?.data?.description ?? '';
-const created = entry?.data?.created;
-const updated = entry?.data?.updated;
-
-const isArticle = !isNavPage && !is404 && segments.length >= 2;
-
-const articleJsonLd = isArticle ? JSON.stringify({
-	'@context': 'https://schema.org',
-	'@type': 'Article',
-	headline: title,
-	description: description,
-	url: pageUrl,
-	...(created && { datePublished: new Date(created).toISOString() }),
-	...(updated && { dateModified: new Date(updated).toISOString() }),
-	image: `${siteUrl}/og-image.png`,
-	author: { '@type': 'Person', name: 'ycra' },
-	publisher: { '@type': 'Organization', name: 'ycra.dev', url: siteUrl },
-}) : null;
-
-const breadcrumbItems = segments.map((seg, i) => ({
-	'@type': 'ListItem',
-	position: i + 1,
-	name: i === segments.length - 1 ? title : seg.charAt(0).toUpperCase() + seg.slice(1),
-	item: `${siteUrl}/${segments.slice(0, i + 1).join('/')}/`,
-}));
-
-const breadcrumbJsonLd = segments.length >= 1 && !is404 ? JSON.stringify({
-	'@context': 'https://schema.org',
-	'@type': 'BreadcrumbList',
-	itemListElement: breadcrumbItems,
-}) : null;
+// Astro Micro(MIT, Trevor Lee) Footer.astro 기반
+import Container from "@components/Container.astro";
+import { SITE, SOCIALS } from "@consts";
+import BackToTop from "@components/BackToTop.astro";
+import Link from "@components/Link.astro";
 ---
 
-{!isNavPage && !is404 && <Giscus />}
-{articleJsonLd && <script type="application/ld+json" set:html={articleJsonLd} />}
-{breadcrumbJsonLd && <script type="application/ld+json" set:html={breadcrumbJsonLd} />}
-<Default><slot /></Default>
+<footer class="animate">
+  <Container>
+    <div class="relative">
+      <div class="absolute -top-12 right-0">
+        <BackToTop />
+      </div>
+    </div>
+    <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center gap-x-1.5">
+        <span>&copy; {new Date().getFullYear()} {SITE.TITLE}</span>
+        <span>•</span>
+        {SOCIALS.map((social) => (
+          <>
+            <Link href={social.HREF} external>{social.NAME}</Link>
+            <span>/</span>
+          </>
+        ))}
+        <Link href="/blog/rss.xml">RSS</Link>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          id="light-theme-button"
+          aria-label="라이트 테마"
+          class="group flex size-9 items-center justify-center rounded-sm border border-black/15 hover:bg-black/5 focus-visible:bg-black/5 dark:border-white/20 dark:hover:bg-white/5 dark:focus-visible:bg-white/5"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="transition-colors duration-300 ease-in-out group-hover:animate-pulse group-hover:stroke-black group-focus-visible:animate-pulse group-focus-visible:stroke-black dark:group-hover:stroke-white dark:group-focus-visible:stroke-white"
+          >
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+        <button
+          id="dark-theme-button"
+          aria-label="다크 테마"
+          class="group flex size-9 items-center justify-center rounded-sm border border-black/15 hover:bg-black/5 focus-visible:bg-black/5 dark:border-white/20 dark:hover:bg-white/5 dark:focus-visible:bg-white/5"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="transition-colors duration-300 ease-in-out group-hover:animate-pulse group-hover:stroke-black group-focus-visible:animate-pulse group-focus-visible:stroke-black dark:group-hover:stroke-white dark:group-focus-visible:stroke-white"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button
+          id="system-theme-button"
+          aria-label="시스템 테마"
+          class="group flex size-9 items-center justify-center rounded-sm border border-black/15 hover:bg-black/5 focus-visible:bg-black/5 dark:border-white/20 dark:hover:bg-white/5 dark:focus-visible:bg-white/5"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="transition-colors duration-300 ease-in-out group-hover:animate-pulse group-hover:stroke-black group-focus-visible:animate-pulse group-focus-visible:stroke-black dark:group-hover:stroke-white dark:group-focus-visible:stroke-white"
+          >
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </Container>
+</footer>

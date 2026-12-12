@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/Container.astro';
+import ArrowCard from '@components/ArrowCard.astro';
+import { BLOG } from '@consts';
+import { getBlogPosts } from '@lib/posts';
+
+const data = await getBlogPosts();
+
+// 연도별 묶음 (KST 기준)
+const yearOf = (d: Date) => new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Seoul' }).format(d);
+const posts = data.reduce<Record<string, CollectionEntry<'blog'>[]>>((acc, post) => {
+	(acc[yearOf(post.data.date)] ??= []).push(post);
+	return acc;
+}, {});
+const years = Object.keys(posts).sort((a, b) => Number(b) - Number(a));
+---
+
+<Layout title={BLOG.TITLE} description={BLOG.DESCRIPTION}>
+	<Container>
+		<aside data-pagefind-ignore>
+			<div class="space-y-10">
+				{years.map((year) => (
+					<section class="animate space-y-4">
+						<div class="font-semibold text-black dark:text-white">{year}</div>
+						<ul class="not-prose flex flex-col gap-4">
+							{posts[year].map((post) => (
+								<li>
+									<ArrowCard entry={post} />
+								</li>
+							))}
+						</ul>
+					</section>
+				))}
+			</div>
+		</aside>
+	</Container>
+</Layout>

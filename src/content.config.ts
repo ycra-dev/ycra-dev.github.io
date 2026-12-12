@@ -1,24 +1,46 @@
-import { defineCollection, z } from 'astro:content';
-import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
-import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
-import { blogSchema } from 'starlight-blog/schema';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
+import { glob } from 'astro/loaders';
 
-export const collections = {
-	docs: defineCollection({
-		loader: docsLoader(),
-		// starlight-blog 스키마(date/authors/excerpt/tags/cover/featured)에
-		// 사이트 공통 필드(created/updated)를 합쳐 확장한다.
-		schema: docsSchema({
-			extend: (context) =>
-				blogSchema(context).extend({
-					created: z.coerce.date().optional(),
-					updated: z.coerce.date().optional(),
-				}),
-		}),
+// frontmatter의 slug(예: blog/my-post, til/2026-01-19)가 URL을 결정한다.
+// 컬렉션 경로가 라우트에 이미 붙으므로 id에서는 앞의 'blog/'·'til/'을 뗀다.
+// slug가 없으면 파일명(확장자 제외)을 쓴다.
+function idFromSlug(prefix: string) {
+	return ({ entry, data }: { entry: string; data: Record<string, unknown> }) => {
+		const slug = typeof data.slug === 'string' ? data.slug : '';
+		if (slug) return slug.replace(new RegExp(`^${prefix}/`), '');
+		return entry.replace(/\.(md|mdx)$/, '').replace(/\/index$/, '');
+	};
+}
+
+const blog = defineCollection({
+	loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog', generateId: idFromSlug('blog') }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+		date: z.coerce.date(), // 목록 정렬·표시 기준
+		excerpt: z.string().optional(), // 목록에 보일 발췌문 (없으면 description)
+		tags: z.array(z.string()).default([]),
+		created: z.coerce.date().optional(),
+		updated: z.coerce.date().optional(),
+		draft: z.boolean().default(false),
+		featured: z.boolean().default(false),
+		slug: z.string().optional(),
 	}),
-	// UI 번역 오버라이드 (src/content/i18n/ko.json).
-	// starlight-blog는 ko 번역을 제공하지 않고, 사이트 기본 로케일이 ko라
-	// 영어 폴백이 동작하지 않으므로 ko 번역을 직접 제공한다.
-	// i18nSchema()는 passthrough라 starlightBlog.* 키도 통과한다.
-	i18n: defineCollection({ loader: i18nLoader(), schema: i18nSchema() }),
-};
+});
+
+// TIL: 2026-11 작성 중단. URL 유지를 위한 아카이브
+const til = defineCollection({
+	loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/til', generateId: idFromSlug('til') }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string().default(''),
+		tags: z.array(z.string()).default([]),
+		created: z.coerce.date(),
+		updated: z.coerce.date().optional(),
+		draft: z.boolean().default(false),
+		slug: z.string().optional(),
+	}),
+});
+
+export const collections = { blog, til };

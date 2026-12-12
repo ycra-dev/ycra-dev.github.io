@@ -1,0 +1,43 @@
+---
+// Astro Micro(MIT, Trevor Lee) TableOfContents.astro 기반
+import TableOfContentsHeading from "./TableOfContentsHeading.astro";
+
+// https://kld.dev/building-table-of-contents/
+const { headings } = Astro.props;
+const toc = buildToc(headings);
+
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+function buildToc(headings: Heading[]) {
+  // 바로 위 단계가 없을 때(예: h2 다음 h4)도 가장 가까운 상위 제목 아래에 붙인다
+  const toc: (Heading & { subheadings: any[] })[] = [];
+  const stack: (Heading & { subheadings: any[] })[] = [];
+  for (const h of headings) {
+    const heading = { ...h, subheadings: [] };
+    while (stack.length && stack[stack.length - 1].depth >= heading.depth) stack.pop();
+    if (stack.length === 0) toc.push(heading);
+    else stack[stack.length - 1].subheadings.push(heading);
+    stack.push(heading);
+  }
+  return toc;
+}
+---
+
+<details
+  open
+  class="animate group rounded-lg border border-black/15 dark:border-white/20"
+>
+  <summary
+    class="cursor-pointer rounded-t-lg px-3 py-1.5 font-medium transition-colors group-open:bg-black/5 hover:bg-black/5 dark:group-open:bg-white/5 hover:dark:bg-white/5"
+    >목차</summary
+  >
+  <nav>
+    <ul class="py-3">
+      {toc.map((heading) => <TableOfContentsHeading heading={heading} />)}
+    </ul>
+  </nav>
+</details>

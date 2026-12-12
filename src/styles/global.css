@@ -1,0 +1,137 @@
+/* Astro Micro(MIT, Trevor Lee) global.css 기반 + ycra.dev 조정 */
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/typography';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Geist에는 한글 글리프가 없어 OS 한글 글꼴로 폴백 */
+  --font-sans: 'Geist Sans', ui-sans-serif, system-ui, -apple-system, 'Apple SD Gothic Neo',
+    'Malgun Gothic', 'Noto Sans KR', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'Liberation Mono', 'Courier New', monospace;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
+@layer utilities {
+  html {
+    overflow-y: auto;
+    color-scheme: light;
+    scroll-padding-top: 100px;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    @apply size-full;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    @apply flex flex-col;
+    @apply bg-neutral-100 dark:bg-neutral-900;
+    @apply text-black/75 dark:text-white/75;
+    /* 한글 단어가 줄 끝에서 쪼개지지 않도록 */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  header {
+    @apply fixed left-0 right-0 top-0 z-50 py-6;
+    @apply bg-neutral-100/75 dark:bg-neutral-900/75;
+    @apply saturate-200 backdrop-blur-xs;
+  }
+
+  main {
+    @apply flex-1 py-32;
+  }
+
+  footer {
+    @apply py-6 text-sm;
+  }
+
+  article {
+    @apply prose prose-neutral max-w-full dark:prose-invert prose-img:mx-auto prose-img:my-auto;
+    @apply prose-headings:font-semibold;
+    @apply prose-headings:text-black dark:prose-headings:text-white;
+    @apply leading-[1.85];
+  }
+}
+
+@layer utilities {
+  article a {
+    @apply font-sans text-current underline underline-offset-[3px];
+    @apply decoration-black/30 dark:decoration-white/30;
+    @apply transition-colors duration-300 ease-in-out;
+  }
+  article a:hover {
+    @apply text-black dark:text-white;
+    @apply decoration-black/50 dark:decoration-white/50;
+  }
+  /* 인라인 코드: typography 기본 백틱 장식 제거 */
+  article :not(pre) > code::before,
+  article :not(pre) > code::after {
+    content: none;
+  }
+  article :not(pre) > code {
+    @apply rounded-sm bg-black/5 px-1 py-0.5 font-normal dark:bg-white/10;
+  }
+}
+
+.animate {
+  @apply -translate-y-3 opacity-0;
+  @apply transition-all duration-300 ease-out;
+}
+
+.animate.show {
+  @apply translate-y-0 opacity-100;
+}
+
+html #back-to-top {
+  @apply pointer-events-none opacity-0;
+}
+
+html.scrolled #back-to-top {
+  @apply pointer-events-auto opacity-100;
+}
+
+/* ========================================
+ * PlantUML 다이어그램 (빌드 타임 SVG 임베드)
+ * 라이트/다크 양쪽에서 읽히도록 흰 패널 위에 배치
+ * ======================================== */
+.plantuml-diagram {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.plantuml-diagram svg {
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+/* Mermaid: 렌더 전 원문이 prose의 pre 스타일로 보이지 않게, 렌더 후엔 흰 패널 */
+article pre.mermaid-diagram {
+  @apply my-6 overflow-x-auto rounded-lg border border-black/15 bg-white p-4 text-center text-black;
+}
+article pre.mermaid-diagram svg {
+  margin-inline: auto;
+}

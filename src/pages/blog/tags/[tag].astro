@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/Container.astro';
+import ArrowCard from '@components/ArrowCard.astro';
+import BackToPrevious from '@components/BackToPrevious.astro';
+import { getBlogPosts } from '@lib/posts';
+import { tagSlug } from '@lib/utils';
+
+export async function getStaticPaths() {
+	const posts = await getBlogPosts();
+	// 같은 slug로 모이는 태그(대소문자 차이 등)는 처음 나온 표기를 대표로 쓴다
+	const bySlug = new Map<string, { label: string; posts: CollectionEntry<'blog'>[] }>();
+	for (const post of posts) {
+		for (const tag of post.data.tags) {
+			const slug = tagSlug(tag);
+			const entry = bySlug.get(slug) ?? { label: tag, posts: [] };
+			if (!entry.posts.includes(post)) entry.posts.push(post);
+			bySlug.set(slug, entry);
+		}
+	}
+	return [...bySlug.entries()].map(([tag, { label, posts }]) => ({
+		params: { tag },
+		props: { label, posts },
+	}));
+}
+
+type Props = { label: string; posts: CollectionEntry<'blog'>[] };
+const { label, posts } = Astro.props;
+---
+
+<Layout title={`태그: ${label}`} description={`“${label}” 태그가 달린 글 ${posts.length}개`}>
+	<Container>
+		<div class="space-y-10" data-pagefind-ignore>
+			<BackToPrevious href="/blog/tags/">전체 태그</BackToPrevious>
+			<h1 class="animate font-semibold text-black dark:text-white">
+				“{label}” 태그가 달린 글 {posts.length}개
+			</h1>
+			<ul class="animate not-prose flex flex-col gap-4">
+				{posts.map((post) => <li><ArrowCard entry={post} /></li>)}
+			</ul>
+		</div>
+	</Container>
+</Layout>
