@@ -1,0 +1,93 @@
+---
+// 블로그 글·TIL 공통 글 레이아웃 (Astro Micro의 blog/[...id].astro 기반)
+import type { MarkdownHeading } from 'astro';
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/Container.astro';
+import BackToPrevious from '@components/BackToPrevious.astro';
+import PostNavigation from '@components/PostNavigation.astro';
+import TableOfContents from '@components/TableOfContents.astro';
+import Giscus from '@components/Giscus.astro';
+import ArticleJsonLd from '@components/ArticleJsonLd.astro';
+import { formatDate, readingTime, tagSlug } from '@lib/utils';
+
+type NavPost = { id: string; title: string; href: string } | undefined;
+
+interface Props {
+	title: string;
+	description: string;
+	date: Date;
+	updated?: Date;
+	published?: Date;
+	tags: string[];
+	body?: string;
+	headings: MarkdownHeading[];
+	back: { href: string; label: string };
+	section: { name: string; href: string };
+	/** 태그 링크를 걸지 여부 (TIL은 태그 페이지가 없음) */
+	linkTags?: boolean;
+	prev?: NavPost;
+	next?: NavPost;
+}
+
+const {
+	title, description, date, updated, published, tags, body, headings,
+	back, section, linkTags = true, prev, next,
+} = Astro.props;
+
+const showUpdated = updated && updated.toDateString() !== date.toDateString() && updated > date;
+---
+
+<Layout title={title} description={description} type="article">
+	<ArticleJsonLd
+		slot="head"
+		title={title}
+		description={description}
+		published={published ?? date}
+		modified={updated}
+		section={section.name}
+		sectionHref={section.href}
+	/>
+	<Container>
+		<div class="animate">
+			<BackToPrevious href={back.href}>{back.label}</BackToPrevious>
+		</div>
+		<div class="my-10 space-y-1">
+			<div class="animate flex flex-wrap items-center gap-1.5 text-sm">
+				<time datetime={date.toISOString()}>{formatDate(date)}</time>
+				{body && (<>&bull;<span>{readingTime(body)}</span></>)}
+				{showUpdated && (<>&bull;<span>마지막 수정: <time datetime={updated.toISOString()}>{formatDate(updated)}</time></span></>)}
+			</div>
+			<h1 class="animate text-3xl leading-snug font-semibold text-black dark:text-white" data-pagefind-meta="title">
+				{title}
+			</h1>
+			{tags.length > 0 && (
+				<div class="animate flex flex-wrap gap-2 pt-1" data-pagefind-ignore>
+					{tags.map((tag) =>
+						linkTags ? (
+							<a
+								href={`/blog/tags/${tagSlug(tag)}/`}
+								class="rounded-sm border border-black/15 px-2 py-1 text-sm transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
+							>
+								{tag}
+							</a>
+						) : (
+							<span class="rounded-sm border border-black/15 px-2 py-1 text-sm dark:border-white/20">{tag}</span>
+						),
+					)}
+				</div>
+			)}
+		</div>
+		{headings.filter((h) => h.depth === 2).length > 0 && (
+			<div data-pagefind-ignore><TableOfContents headings={headings.filter((h) => h.depth >= 2 && h.depth <= 4)} /></div>
+		)}
+		<article class="animate" data-pagefind-body>
+			<slot />
+		</article>
+		{(prev || next) && (
+			<div class="mt-24" data-pagefind-ignore>
+				<PostNavigation prevPost={prev} nextPost={next} />
+			</div>
+		)}
+		<Giscus />
+	</Container>
+</Layout>

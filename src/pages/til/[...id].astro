@@ -1,0 +1,39 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import PostLayout from '@layouts/PostLayout.astro';
+import { getTilPosts } from '@lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await getTilPosts();
+	return posts.map((post, i) => ({
+		params: { id: post.id },
+		props: {
+			post,
+			prev: posts[i - 1] && { id: posts[i - 1].id, title: posts[i - 1].data.title, href: `/til/${posts[i - 1].id}/` },
+			next: posts[i + 1] && { id: posts[i + 1].id, title: posts[i + 1].data.title, href: `/til/${posts[i + 1].id}/` },
+		},
+	}));
+}
+
+type Nav = { id: string; title: string; href: string } | undefined;
+type Props = { post: CollectionEntry<'til'>; prev: Nav; next: Nav };
+
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<PostLayout
+	title={post.data.title}
+	description={post.data.description}
+	date={post.data.created}
+	updated={post.data.updated}
+	tags={post.data.tags}
+	headings={headings}
+	back={{ href: '/til/', label: 'TIL 목록' }}
+	section={{ name: 'TIL', href: '/til/' }}
+	linkTags={false}
+	prev={prev}
+	next={next}
+>
+	<Content />
+</PostLayout>

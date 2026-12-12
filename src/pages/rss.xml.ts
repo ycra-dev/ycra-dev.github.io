@@ -1,33 +1,5 @@
-import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { getCollection } from 'astro:content';
+import { blogFeed } from '@lib/rss';
 
-export async function GET(context: APIContext) {
-	const docs = await getCollection('docs');
-	// Filter blog, knowledge posts (TIL은 2026-11 아카이브 처리되어 제외) (exclude index.md files)
-	const posts = docs.filter(
-		(doc) =>
-			(doc.id.startsWith('blog/') ||
-				doc.id.startsWith('knowledge/')) &&
-			!doc.id.endsWith('index.md')
-	);
-
-	// Sort by created date (newest first)
-	const sortedPosts = posts.sort((a, b) => {
-		const dateA = a.data.created ?? new Date(0);
-		const dateB = b.data.created ?? new Date(0);
-		return dateB.getTime() - dateA.getTime();
-	});
-
-	return rss({
-		title: 'ycra.dev',
-		description: '개발 블로그',
-		site: context.site ?? 'https://ycra-dev.github.io',
-		items: sortedPosts.map((post) => ({
-			title: post.data.title,
-			description: post.data.description ?? '',
-			pubDate: post.data.created ?? new Date(),
-			link: `/${post.id.replace(/\.md$/, '')}/`,
-		})),
-	});
-}
+// 예전 구독 주소 유지용 (블로그 피드와 동일)
+export const GET = (context: APIContext) => blogFeed(context);

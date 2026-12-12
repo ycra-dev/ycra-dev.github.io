@@ -1,0 +1,42 @@
+---
+// 글 페이지용 구조화 데이터 (Article + BreadcrumbList) — 기존 Footer.astro에서 이식
+import { SITE } from '@consts';
+
+interface Props {
+	title: string;
+	description: string;
+	published?: Date;
+	modified?: Date;
+	/** 브레드크럼 중간 단계 이름 (예: Blog, TIL) */
+	section: string;
+	sectionHref: string;
+}
+
+const { title, description, published, modified, section, sectionHref } = Astro.props;
+const pageUrl = new URL(Astro.url.pathname, SITE.URL).toString();
+
+const article = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'Article',
+	headline: title,
+	description,
+	url: pageUrl,
+	...(published && { datePublished: published.toISOString() }),
+	...(modified && { dateModified: modified.toISOString() }),
+	image: new URL(SITE.OG_IMAGE, SITE.URL).toString(),
+	author: { '@type': 'Person', name: SITE.AUTHOR },
+	publisher: { '@type': 'Organization', name: SITE.TITLE, url: SITE.URL },
+});
+
+const breadcrumb = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'BreadcrumbList',
+	itemListElement: [
+		{ '@type': 'ListItem', position: 1, name: section, item: new URL(sectionHref, SITE.URL).toString() },
+		{ '@type': 'ListItem', position: 2, name: title, item: pageUrl },
+	],
+});
+---
+
+<script type="application/ld+json" set:html={article} />
+<script type="application/ld+json" set:html={breadcrumb} />

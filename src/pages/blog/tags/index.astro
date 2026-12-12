@@ -1,0 +1,30 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/Container.astro';
+import { getBlogPosts } from '@lib/posts';
+import { tagSlug } from '@lib/utils';
+
+const posts = await getBlogPosts();
+const counts = new Map<string, number>();
+for (const post of posts) for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+// 글 수 많은 순 → 이름순
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
+---
+
+<Layout title="태그" description="블로그 글에 쓰인 태그 목록">
+	<Container>
+		<div class="space-y-10" data-pagefind-ignore>
+			<h1 class="animate font-semibold text-black dark:text-white">전체 태그</h1>
+			<div class="animate flex flex-wrap gap-2">
+				{tags.map(([tag, count]) => (
+					<a
+						href={`/blog/tags/${tagSlug(tag)}/`}
+						class="rounded-sm border border-black/15 px-2 py-1 text-sm transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
+					>
+						{tag} <span class="text-sm opacity-60">({count})</span>
+					</a>
+				))}
+			</div>
+		</div>
+	</Container>
+</Layout>

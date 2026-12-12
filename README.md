@@ -1,19 +1,17 @@
 # ycra.dev
 
-CS 지식 정리 및 개발 블로그
+Platform & AI Engineer의 개발 블로그
 
 ## Structure
 
-Medallion Architecture 기반 지식 관리 시스템
-
-- **TIL (Bronze)** - 시간 중심의 일일 학습 로그
-- **Knowledge (Silver)** - 주제 중심의 원자적 지식 노트
-- **Blog (Gold)** - 정제된 인사이트와 스토리텔링
+- **Blog** (`src/content/blog/`) — 글. frontmatter `slug: blog/<id>`가 URL(`/blog/<id>/`)을 정한다
+- **TIL** (`src/content/til/`) — 2026-02까지의 일일 학습 로그 아카이브 (URL 유지용, 새 글 없음)
 
 ## Tech Stack
 
-- [Astro](https://astro.build/)
-- [Starlight](https://starlight.astro.build/)
+- [Astro](https://astro.build/) + [Astro Micro](https://github.com/trevortylerlee/astro-micro) 테마 기반 (MIT, `LICENSE.astro-micro`)
+- Tailwind CSS · Expressive Code · Pagefind(검색) · Giscus(댓글)
+- PlantUML(빌드 타임 SVG, Java + Graphviz 필요) · Mermaid(클라이언트 렌더)
 
 ## Development
 

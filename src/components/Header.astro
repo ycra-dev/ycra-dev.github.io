@@ -1,159 +1,36 @@
 ---
-import config from 'virtual:starlight/user-config';
-
-import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
-import Search from 'virtual:starlight/components/Search';
-import SiteTitle from 'virtual:starlight/components/SiteTitle';
-import SocialIcons from 'virtual:starlight/components/SocialIcons';
-import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
-
-const shouldRenderSearch =
-	config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
-
-const navLinks = [
-	{ href: '/blog/', label: 'Blog' },
-];
-
-const currentPath = Astro.url.pathname;
+// Astro Micro(MIT, Trevor Lee) Header.astro 기반
+import Container from '@components/Container.astro';
+import Link from '@components/Link.astro';
+import { SITE } from '@consts';
 ---
 
-<div class="header">
-	<div class="title-wrapper sl-flex">
-		<SiteTitle />
-	</div>
-	<div class="sl-flex print:hidden">
-		{shouldRenderSearch && <Search />}
-	</div>
-	<div class="sl-flex print:hidden right-group">
-		<nav class="nav-links">
-			{navLinks.map(({ href, label }) => (
-				<a
-					href={href}
-					class:list={{ active: currentPath.startsWith(href.slice(0, -1)) }}
+<header transition:persist>
+	<Container>
+		<div class="flex flex-wrap justify-between gap-y-2">
+			<Link href="/" underline={false}>
+				<div class="font-semibold">{SITE.TITLE}</div>
+			</Link>
+			<nav class="flex items-center gap-1 text-sm">
+				<Link href="/blog/">blog</Link>
+				<span>{`/`}</span>
+				<Link href="/blog/tags/">tags</Link>
+				<span>{`/`}</span>
+				<button
+					id="magnifying-glass"
+					aria-label="검색"
+					class="flex items-center rounded-sm border border-black/15 bg-neutral-100 px-2 py-1 text-xs transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black focus-visible:bg-black/5 focus-visible:text-black dark:border-white/20 dark:bg-neutral-900 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:bg-white/5 dark:focus-visible:text-white"
 				>
-					{label}
-				</a>
-			))}
-		</nav>
-		<div class="sl-hidden md:sl-flex desktop-only">
-			<div class="sl-flex social-icons">
-				<SocialIcons />
-			</div>
-			<ThemeSelect />
-			<LanguageSelect />
+					<svg height="16" stroke-linejoin="round" viewBox="0 0 16 16" width="16" style="color: currentcolor;"
+						><path
+							fill-rule="evenodd"
+							clip-rule="evenodd"
+							d="M3.5 7C3.5 5.067 5.067 3.5 7 3.5C8.933 3.5 10.5 5.067 10.5 7C10.5 7.88461 10.1718 8.69256 9.63058 9.30876L9.30876 9.63058C8.69256 10.1718 7.88461 10.5 7 10.5C5.067 10.5 3.5 8.933 3.5 7ZM9.96544 11.0261C9.13578 11.6382 8.11014 12 7 12C4.23858 12 2 9.76142 2 7C2 4.23858 4.23858 2 7 2C9.76142 2 12 4.23858 12 7C12 8.11014 11.6382 9.13578 11.0261 9.96544L14.0303 12.9697L14.5607 13.5L13.5 14.5607L12.9697 14.0303L9.96544 11.0261Z"
+							fill="currentColor"></path></svg
+					>
+					&nbsp;검색
+				</button>
+			</nav>
 		</div>
-	</div>
-</div>
-
-<style>
-	@layer starlight.core {
-		.header {
-			display: flex;
-			gap: 0.5rem;
-			justify-content: space-between;
-			align-items: center;
-			height: 100%;
-		}
-
-		.title-wrapper {
-			overflow: clip;
-			padding: 0.25rem;
-			margin: -0.25rem;
-			min-width: 0;
-			flex: 1;
-		}
-
-		.right-group {
-			gap: 0.5rem;
-			align-items: center;
-		}
-
-		.desktop-only {
-			gap: 1rem;
-			align-items: center;
-		}
-
-		.social-icons {
-			gap: 1rem;
-			align-items: center;
-		}
-
-		.social-icons::after {
-			content: '';
-			height: 2rem;
-			border-inline-end: 1px solid var(--sl-color-gray-5);
-		}
-
-		.nav-links {
-			display: flex;
-			gap: 0.5rem;
-			align-items: center;
-		}
-
-		.nav-links a {
-			color: var(--sl-color-text-accent);
-			font-weight: 600;
-			font-size: var(--sl-text-xs);
-			text-decoration: none;
-			white-space: nowrap;
-		}
-
-		.nav-links a:hover {
-			text-decoration: underline;
-		}
-
-		.nav-links a.active {
-			color: var(--sl-color-white);
-		}
-
-		@media (min-width: 50rem) {
-			.header {
-				gap: var(--sl-nav-gap);
-			}
-
-			.title-wrapper {
-				flex: unset;
-			}
-
-			.right-group {
-				gap: 1rem;
-			}
-
-			.nav-links {
-				gap: 1rem;
-				border-inline-end: 1px solid var(--sl-color-gray-5);
-				padding-inline-end: 1rem;
-			}
-
-			.nav-links a {
-				font-size: var(--sl-text-base);
-			}
-
-			:global(:root[data-has-sidebar]) {
-				--__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
-			}
-			:global(:root:not([data-has-toc])) {
-				--__toc-width: 0rem;
-			}
-			.header {
-				--__sidebar-width: max(0rem, var(--sl-content-inline-start, 0rem) - var(--sl-nav-pad-x));
-				--__main-column-fr: calc(
-					(
-							100% + var(--__sidebar-pad, 0rem) - var(--__toc-width, var(--sl-sidebar-width)) -
-								(2 * var(--__toc-width, var(--sl-nav-pad-x))) - var(--sl-content-inline-start, 0rem) -
-								var(--sl-content-width)
-						) / 2
-				);
-				display: grid;
-				grid-template-columns:
-					minmax(
-						calc(var(--__sidebar-width) + max(0rem, var(--__main-column-fr) - var(--sl-nav-gap))),
-						auto
-					)
-					1fr
-					auto;
-				align-content: center;
-			}
-		}
-	}
-</style>
+	</Container>
+</header>
